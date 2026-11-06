@@ -1,7 +1,8 @@
 import Registration from "../../../models/Registration.js";
 import generateRegistrationId from "../../../utils/RegistrationIDgenerator.js";
 import generateCertificateId from "../../../utils/certificateIDgenerator.js";
-import certificate from "../../../models/certificate.js"
+import certificate from "../../../models/certificate.js";
+import syncStudentDirectoryDirectory from "./SynStudentDirectory.js";
 
 const createRegistrationService = async ({
   eventName,
@@ -177,49 +178,46 @@ const createRegistrationService = async ({
     members,
   });
 
-const certificateData = [];
+  const certificateData = [];
 
-for (const member of members) {
-  let certificateId = null;
+  for (const member of members) {
+    let certificateId = null;
 
-  for (let attempt = 1; attempt <= 10; attempt++) {
-    const generatedId = generateCertificateId();
+    for (let attempt = 1; attempt <= 10; attempt++) {
+      const generatedId = generateCertificateId();
 
-    const existingCertificate = await certificate.exists({
-      certificateId: generatedId,
-    });
+      const existingCertificate = await certificate.exists({
+        certificateId: generatedId,
+      });
 
-    if (!existingCertificate) {
-      certificateId = generatedId;
-      break;
+      if (!existingCertificate) {
+        certificateId = generatedId;
+        break;
+      }
     }
+
+    if (!certificateId) {
+      const error = new Error(
+        "Unable to generate a unique certificate ID. Please try again.",
+      );
+      error.statusCode = 500;
+      throw error;
+    }
+
+    certificateData.push({
+      name: member.name,
+      email: member.email,
+      branch: member.branch,
+      eventName: eventName.trim(),
+      date,
+      certificateId,
+      position: null,
+      status: "pending",
+    });
   }
 
-  if (!certificateId) {
-    const error = new Error(
-      "Unable to generate a unique certificate ID. Please try again.",
-    );
-    error.statusCode = 500;
-    throw error;
-  }
-
-  certificateData.push({
-    name: member.name,
-    email: member.email,
-    branch: member.branch,
-    eventName: eventName.trim(),
-    date,
-    certificateId,
-    position: null,
-    status: "pending",
-  });
-}
-
-await certificate.insertMany(certificateData);
-
-  // =====================================================
-  // 9. RETURN RESULT
-  // =====================================================
+  await certificate.insertMany(certificateData);
+  await syncStudentDirectoryDirectory(members);
 
   return registration;
 };
