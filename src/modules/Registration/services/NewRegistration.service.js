@@ -3,6 +3,7 @@ import generateRegistrationId from "../../../utils/RegistrationIDgenerator.js";
 import generateCertificateId from "../../../utils/certificateIDgenerator.js";
 import certificate from "../../../models/certificate.js";
 import syncStudentDirectoryDirectory from "./SynStudentDirectory.js";
+import cache from "../../../config/redis.js"
 
 const createRegistrationService = async ({
   eventName,
@@ -218,6 +219,8 @@ const createRegistrationService = async ({
 
   await certificate.insertMany(certificateData);
   await syncStudentDirectoryDirectory(members);
+
+  await cache.del("StudentDirectory"); // Cache for student Directory to invalidate on new registration
 
   return registration;
 };
