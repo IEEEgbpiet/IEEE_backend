@@ -1,11 +1,70 @@
 
-node_modules
-.git
-.gitignore
+# ==============================
+# Dependencies
+# ==============================
+node_modules/
+**/node_modules/
+
+# ==============================
+# Environment variables / Secrets
+# ==============================
 .env
-.env*
+.env.*
+!.env.example
+
+# ==============================
+# Git
+# ==============================
+.git/
+.gitignore
+
+# ==============================
+# Logs
+# ==============================
+*.log
 npm-debug.log*
-coverage
-.nyc_output
+yarn-debug.log*
+pnpm-debug.log*
+
+# ==============================
+# Testing / Coverage
+# ==============================
+coverage/
+.nyc_output/
+test-results/
+
+# ==============================
+# IDE / Editor
+# ==============================
+.vscode/
+.idea/
+
+# ==============================
+# OS files
+# ==============================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==============================
+# Temporary / Cache
+# ==============================
+tmp/
+temp/
+.cache/
+.parcel-cache/
+.eslintcache/
+
+# ==============================
+# Documentation (optional)
+# ==============================
 README.pdf
 Apis.pdf
+
+# ==============================
+# Local generated files
+# ==============================
+*.pid
+*.seed
+*.tmp
+*.bak

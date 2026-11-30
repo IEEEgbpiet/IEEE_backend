@@ -2,6 +2,8 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import connectDB from "./src/config/mongodb.js";
+import redis from "./src/config/redis.js";
+
 
 import CertificateRoute from "./src/modules/certificate/router.js";
 import AuthRouter from "./src/modules/auth/auth.router.js";
@@ -26,6 +28,14 @@ connectDB();
 app.get("/health", (req, res) => {
   res.status(200).json({ success: true, message: "healthy"});
 });
+app.get("/redis", async (req , res)=>{
+  await redis.ping();
+
+  res.json({
+    status : "ok",
+    redis : "Connected"
+  })
+})
 
 
 // Central Routes 

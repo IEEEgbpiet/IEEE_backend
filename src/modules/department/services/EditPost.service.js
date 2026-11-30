@@ -1,5 +1,9 @@
 import DepartmentPost from "../../../models/DepartmentPost.js";
-import { uploadToCloudinary, deleteFromCloudinary } from "../../../config/cloudinary.js";
+import {
+  uploadToCloudinary,
+  deleteFromCloudinary,
+} from "../../../config/cloudinary.js";
+import { deleteCache } from "./cache.service.js";
 
 const editPostService = async (
   id,
@@ -52,6 +56,9 @@ const editPostService = async (
   if (studentsPresent !== undefined) post.studentsPresent = studentsPresent;
 
   await post.save();
+
+  await deleteCache("department:posts");
+  await deleteCache(`department:${post.branch}:admin`);
 
   return post;
 };

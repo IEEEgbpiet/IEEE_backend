@@ -1,6 +1,8 @@
 import DepartmentPost from "../../../models/DepartmentPost.js";
 import { uploadToCloudinary } from "../../../config/cloudinary.js";
 import generatePostId from "../../../utils/GeneratePostId.js";
+import {deleteCache} from "./cache.service.js"
+
 
 const createPostService = async ({
   title,
@@ -66,6 +68,12 @@ const createPostService = async ({
     studentsPresent,
     image: imageData,
   });
+  
+  const cacheKey = `department:${branch}:admin`;
+
+  const cacheKeyall = "department:posts";
+  await deleteCache(cacheKeyall);
+  await deleteCache(cacheKey);
 
   return post;
 };
